@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relógio Mundial - Horários ao Vivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00c9ff, #92fe9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #aaa;
+            font-size: 1.2rem;
+        }
+        
+        .current-time {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #utc-time {
+            font-weight: bold;
+            color: #00ff9d;
+        }
+        
+        .world-clocks {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .city-clock {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .city-clock:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .city-name {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .country {
+            color: #aaa;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        
+        .time {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #00ff9d;
+        }
+        
+        .date {
+            color: #ccc;
+            font-size: 1rem;
+        }
+        
+        .timezone {
+            color: #92fe9d;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .world-clocks {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .city-clock {
+                padding: 20px;
+            }
+            
+            .time {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Ícones de bandeira (simplificados) */
+        .flag-icon {
+            width: 40px;
+            height: 26px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 Relógio Mundial</h1>
+            <p class="subtitle">Acompanhe horários em tempo real ao redor do mundo</p>
+        </header>
+        
+        <div class="current-time">
+            <p>Tempo Universal Coordenado (UTC): <span id="utc-time">--:--:--</span></p>
+            <p>Sua hora local: <span id="local-time">--:--:--</span></p>
+        </div>
+        
+        <div class="world-clocks" id="world-clocks">
+            <!-- Os relógios serão inseridos aqui via JavaScript -->
+        </div>
+        
+        <footer>
+            <p>Atualizado em tempo real | Feito com JavaScript</p>
+            <p>© 2023 Relógio Mundial - Todos os fusos horários são calculados com base no UTC</p>
+        </footer>
+    </div>
+
+    <script>
+        // Lista de cidades com seus fusos horários (offset em horas do UTC)
+        const cities = [
+            { name: "Tóquio", country: "Japão", timezone: 9, flagColor: "#bc002d" },
+            { name: "Sydney", country: "Austrália", timezone: 11, flagColor: "#012169" },
+            { name: "Pequim", country: "China", timezone: 8, flagColor: "#de2910" },
+            { name: "Moscou", country: "Rússia", timezone: 3, flagColor: "#d52b1e" },
+            { name: "Londres", country: "Reino Unido", timezone: 0, flagColor: "#012169" },
+            { name: "Paris", country: "França", timezone: 1, flagColor: "#002654" },
+            { name: "Nova York", country: "EUA", timezone: -5, flagColor: "#3c3b6e" },
+            { name: "Los Angeles", country: "EUA", timezone: -8, flagColor: "#3c3b6e" },
+            { name: "Chicago", country: "EUA", timezone: -6, flagColor: "#3c3b6e" },
+            { name: "Rio de Janeiro", country: "Brasil", timezone: -3, flagColor: "#009c3b" },
+            { name: "Cidade do México", country: "México", timezone: -6, flagColor: "#006847" },
+            { name: "Dubai", country: "Emirados Árabes", timezone: 4, flagColor: "#ce1126" },
+            { name: "Nova Deli", country: "Índia", timezone: 5.5, flagColor: "#ff9933" },
+            { name: "Cairo", country: "Egito", timezone: 2, flagColor: "#ce1126" },
+            { name: "Joanesburgo", country: "África do Sul", timezone: 2, flagColor: "#007a4d" }
+        ];
+
+        // Função para formatar o horário
+        function formatTime(date) {
+            return date.toLocaleTimeString('pt-BR', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        // Função para formatar a data
+        function formatDate(date) {
+            return date.toLocaleDateString('pt-BR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        // Função para calcular o horário de uma cidade
+        function getCityTime(timezoneOffset) {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const cityTime = new Date(utc + (3600000 * timezoneOffset));
+            return cityTime;
+        }
+
+        // Função para atualizar todos os relógios
+        function updateClocks() {
+            const now = new Date();
+            
+            // Atualizar UTC e hora local
+            document.getElementById('utc-time').textContent = now.toUTCString().split(' ')[4];
+            document.getElementById('local-time').textContent = formatTime(now);
+            
+            // Atualizar cada cidade
+            const clocksContainer = document.getElementById('world-clocks');
+            clocksContainer.innerHTML = '';
+            
+            cities.forEach(city => {
+                const cityTime = getCityTime(city.timezone);
+                
+                const clockElement = document.createElement('div');
+                clockElement.className = 'city-clock';
+                clockElement.innerHTML = `
+                    <div class="flag-icon" style="background-color: ${city.flagColor};"></div>
+                    <h2 class="city-name">${city.name}</h2>
+                    <p class="country">${city.country}</p>
+                    <div class="time">${formatTime(cityTime)}</div>
+                    <p class="date">${formatDate(cityTime)}</p>
+                    <p class="timezone">UTC${city.timezone >= 0 ? '+' : ''}${city.timezone}</p>
+                `;
+                
+                clocksContainer.appendChild(clockElement);
+            });
+        }
+
+        // Inicializar e atualizar a cada segundo
+        updateClocks();
+        setInterval(updateClocks, 1000);
+
+        // Adicionar funcionalidade de pesquisa (bônus)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Criar campo de busca
+            const searchHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <input type="text" id="city-search" placeholder="Buscar cidade..." 
+                           style="padding: 12px 20px; width: 80%; max-width: 400px; 
+                                  border-radius: 25px; border: none; 
+                                  background: rgba(255,255,255,0.1); color: white;
+                                  font-size: 1rem; outline: none;">
+                </div>
+            `;
+            
+            document.querySelector('.current-time').insertAdjacentHTML('afterend', searchHTML);
+            
+            // Funcionalidade de busca
+            document.getElementById('city-search').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const cityCards = document.querySelectorAll('.city-clock');
+                
+                cityCards.forEach(card => {
+                    const cityName = card.querySelector('.city-name').textContent.toLowerCase();
+                    if (cityName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
